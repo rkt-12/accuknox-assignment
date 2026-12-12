@@ -60,6 +60,7 @@ type DropProgramSpecs struct {
 //
 // It can be passed ebpf.CollectionSpec.Assign.
 type DropMapSpecs struct {
+	BlockedPort *ebpf.MapSpec `ebpf:"blocked_port"`
 }
 
 // DropObjects contains all objects after they have been loaded into the kernel.
@@ -81,10 +82,13 @@ func (o *DropObjects) Close() error {
 //
 // It can be passed to LoadDropObjects or ebpf.CollectionSpec.LoadAndAssign.
 type DropMaps struct {
+	BlockedPort *ebpf.Map `ebpf:"blocked_port"`
 }
 
 func (m *DropMaps) Close() error {
-	return _DropClose()
+	return _DropClose(
+		m.BlockedPort,
+	)
 }
 
 // DropPrograms contains all programs after they have been loaded into the kernel.

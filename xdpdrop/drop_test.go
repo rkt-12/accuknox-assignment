@@ -77,3 +77,16 @@ func TestDropsTCPOnBlockedPort(t *testing.T) {
 		}
 	}
 }
+
+func TestPortFromMap(t *testing.T) {
+	objs := load(t)
+	if err := objs.SetPort(8080); err != nil {
+		t.Fatal(err)
+	}
+	if got := run(t, objs.XdpDropTcp, packet(false, 6, 8080)); got != xdpDrop {
+		t.Errorf("8080 after SetPort(8080): got %d, want drop", got)
+	}
+	if got := run(t, objs.XdpDropTcp, packet(false, 6, 4040)); got != xdpPass {
+		t.Errorf("4040 after SetPort(8080): got %d, want pass", got)
+	}
+}

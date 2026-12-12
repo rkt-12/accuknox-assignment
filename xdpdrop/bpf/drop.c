@@ -8,7 +8,16 @@
 #include <bpf/bpf_endian.h>
 #include <bpf/bpf_helpers.h>
 
-#define BLOCKED_PORT 4040
+#define DEFAULT_PORT 4040
+
+// Single slot holding the port to block, written from userspace.
+// Zero (never written) means DEFAULT_PORT.
+struct {
+	__uint(type, BPF_MAP_TYPE_ARRAY);
+	__uint(max_entries, 1);
+	__type(key, __u32);
+	__type(value, __u16);
+} blocked_port SEC(".maps");
 
 // Returns the TCP header of an IPv4/IPv6 packet, or NULL if it is not TCP.
 // shortcut: IPv6 extension headers are not walked; add a loop if needed.
@@ -44,7 +53,16 @@ int xdp_drop_tcp(struct xdp_md *ctx)
 	void *end = (void *)(long)ctx->data_end;
 
 	struct tcphdr *tcp = tcp_header(data, end);
-	if (tcp && tcp->dest == bpf_htons(BLOCKED_PORT))
+	if (!tcp)
+		return XDP_PASS;
+
+	__u32 key = 0;
+	__u16 port = DEFAULT_PORT;
+	__u16 *cfg = bpf_map_lookup_elem(&blocked_port, &key);
+	if (cfg && *cfg)
+		port = *cfg;
+
+	if (tcp->dest == bpf_htons(port))
 		return XDP_DROP;
 	return XDP_PASS;
 }
