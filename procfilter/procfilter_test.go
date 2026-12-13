@@ -75,6 +75,32 @@ func TestConnectOnlyToAllowedPort(t *testing.T) {
 	}
 }
 
+func bind(port int) error {
+	ln, err := net.Listen("tcp4", "127.0.0.1:"+strconv.Itoa(port))
+	if err == nil {
+		ln.Close()
+	}
+	return err
+}
+
+func TestListenOnlyOnAllowedPort(t *testing.T) {
+	f := attach(t, ownComm(t))
+
+	if err := bind(allowed); err != nil {
+		t.Errorf("listen on %d: %v, want success", allowed, err)
+	}
+	if err := bind(other); !errors.Is(err, syscall.EPERM) {
+		t.Errorf("listen on %d: %v, want EPERM", other, err)
+	}
+
+	if err := f.Configure("someoneelse", allowed); err != nil {
+		t.Fatal(err)
+	}
+	if err := bind(other); err != nil {
+		t.Errorf("unrestricted listen on %d: %v, want success", other, err)
+	}
+}
+
 func TestConfigureCutsLongNames(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("loading eBPF programs needs root")

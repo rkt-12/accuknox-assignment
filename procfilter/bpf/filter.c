@@ -55,4 +55,17 @@ int connect4(struct bpf_sock_addr *ctx)
 	       ctx->user_port == bpf_htons(allowed_port(cfg));
 }
 
+// Incoming connections: the restricted process may only bind (listen) on the
+// allowed TCP port, so nothing can reach it on any other port. Port 0 (an
+// ephemeral port the kernel picks) is refused too. bind() fails with EPERM.
+SEC("cgroup/bind4")
+int bind4(struct bpf_sock_addr *ctx)
+{
+	struct config *cfg = target_config();
+	if (!cfg)
+		return 1;
+	return ctx->protocol == IPPROTO_TCP &&
+	       ctx->user_port == bpf_htons(allowed_port(cfg));
+}
+
 char LICENSE[] SEC("license") = "GPL";

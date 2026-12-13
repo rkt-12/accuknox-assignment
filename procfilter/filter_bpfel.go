@@ -58,6 +58,7 @@ type FilterSpecs struct {
 //
 // It can be passed ebpf.CollectionSpec.Assign.
 type FilterProgramSpecs struct {
+	Bind4    *ebpf.ProgramSpec `ebpf:"bind4"`
 	Connect4 *ebpf.ProgramSpec `ebpf:"connect4"`
 }
 
@@ -100,11 +101,13 @@ func (m *FilterMaps) Close() error {
 //
 // It can be passed to LoadFilterObjects or ebpf.CollectionSpec.LoadAndAssign.
 type FilterPrograms struct {
+	Bind4    *ebpf.Program `ebpf:"bind4"`
 	Connect4 *ebpf.Program `ebpf:"connect4"`
 }
 
 func (p *FilterPrograms) Close() error {
 	return _FilterClose(
+		p.Bind4,
 		p.Connect4,
 	)
 }

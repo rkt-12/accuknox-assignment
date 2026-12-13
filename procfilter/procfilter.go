@@ -54,6 +54,7 @@ func Attach(path, comm string, port uint16) (*Filter, error) {
 		attach ebpf.AttachType
 	}{
 		{f.Connect4, ebpf.AttachCGroupInet4Connect},
+		{f.Bind4, ebpf.AttachCGroupInet4Bind},
 	}
 	for _, h := range hooks {
 		l, err := link.AttachCgroup(link.CgroupOptions{Path: path, Attach: h.attach, Program: h.prog})
